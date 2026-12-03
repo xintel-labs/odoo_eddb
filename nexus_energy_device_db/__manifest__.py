@@ -1,6 +1,6 @@
 {
     'name': 'Energy Device Database (EDDB)',
-    'version': '20.0.3',
+    'version': '20.0.4',
     'category': 'Custom',
     'summary': 'Odoo modul that deploys our NEXUS Energy Device Database.',
     'author': 'XINTEL',

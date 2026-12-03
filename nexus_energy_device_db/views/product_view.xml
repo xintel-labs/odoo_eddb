@@ -112,6 +112,11 @@
             <field name="model">product.template.eddb</field>
             <field name="arch" type="xml">
                 <form string="Energy Device">
+                    <header>
+                        <button name="action_duplicate_product" type="object"
+                                string="Duplicate" class="btn-primary"
+                                tooltip="Copy this device and append _copy to its Product ID."/>
+                    </header>
                     <sheet name="device_form">
                          <field name='product_variant_count' invisible='1'/>
                          <field name='is_product_variant' invisible='1'/>
@@ -158,12 +163,13 @@
                                 <field name="default_code"/>
                                 <field name="eddb_partner_manufacturer_id"/>
                                 <field name="list_price"/>
-                               <field name="eddb_capability_ids" nolabel="0" widget="many2many_tags"/>
+                                <field name="eddb_capability_ids" nolabel="0" widget="many2many_tags"/>
                              </group>
                              <group>
                                 <field name="eddb_device_type_id"/>
                                 <field name="eddb_device_power_min"/>
                                 <field name="eddb_device_power_max"/>
+                               <field name="product_id"/>
                              </group>
                         </group>
 

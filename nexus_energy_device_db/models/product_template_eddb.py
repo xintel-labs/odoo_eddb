@@ -1,4 +1,7 @@
-from odoo import models, fields, api
+import re
+
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ProductTemplateEddbDeviceType(models.Model):
@@ -106,6 +109,68 @@ class ProductTemplateEddb(models.Model):
         string="Capabilities",
         help="Capabilities supported by this product (e.g. EVCC template features).",
     )
+    product_id = fields.Char(
+        string='Product ID',
+        compute='_compute_product_id',
+        store=True,
+        readonly=False,
+        copy=False,
+        help='Stable, immutable slug used as the adapter folder segment '
+             '(e.g. "h3"). Computed from the name when empty; do not change '
+             'once published.',
+    )
+
+    _unique_product_id = models.Constraint(
+        'UNIQUE (product_id)',
+        'A product slug must be unique.',
+    )
+
+    @api.depends('name')
+    def _compute_product_id(self):
+        for record in self:
+            if not record.product_id:
+                record.product_id = re.sub(
+                    r'[^a-z0-9]+', '-', (record.name or '').lower(),
+                ).strip('-')
+
+    @api.constrains('product_id')
+    def _check_product_id_slug(self):
+        pattern = re.compile(r'^[a-z0-9][a-z0-9_-]*$')
+        for record in self:
+            if record.product_id and not pattern.match(record.product_id):
+                raise ValidationError(_(
+                    'Product ID must be a lowercase slug '
+                    '(a-z, 0-9, "-", "_").'
+                ))
+
+    def action_duplicate_product(self):
+        """Duplicate this product with a unique ``product_id``.
+
+        ``product_id`` carries a ``UNIQUE`` constraint and ``copy=False``, so a
+        plain duplicate would either collide (the compute re-derives the same
+        slug from the copied name) or leave the field empty. This appends
+        ``_copy`` (``_copy2``, …) to the source slug and opens the copy.
+        """
+        self.ensure_one()
+        base = self.product_id or re.sub(
+            r'[^a-z0-9]+', '-', (self.name or '').lower(),
+        ).strip('-')
+        candidate = f'{base}_copy'
+        counter = 2
+        while self.search_count([('product_id', '=', candidate)]):
+            candidate = f'{base}_copy{counter}'
+            counter += 1
+        new = self.copy({
+            'name': _('%s (copy)', self.name),
+            'product_id': candidate,
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'product.template.eddb',
+            'res_id': new.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
 
     @api.readonly
     def action_open_documents(self):
