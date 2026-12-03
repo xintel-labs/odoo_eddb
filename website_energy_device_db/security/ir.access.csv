@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+access_eddb_quote_request_admin,EDDB Quote Request Admin,eddb.quote.request,nexus_energy_device_db.group_eddb_admins,crud,
+access_eddb_quote_request_line_admin,EDDB Quote Request Line Admin,eddb.quote.request.line,nexus_energy_device_db.group_eddb_admins,crud,
+access_eddb_quote_request_recipient_admin,EDDB Quote Request Recipient Admin,eddb.quote.request.recipient,nexus_energy_device_db.group_eddb_admins,crud,
+access_eddb_quote_request_moderator,EDDB Quote Request Moderator,eddb.quote.request,nexus_energy_device_db.group_eddb_moderators,cru,
+access_eddb_quote_request_line_moderator,EDDB Quote Request Line Moderator,eddb.quote.request.line,nexus_energy_device_db.group_eddb_moderators,cru,
+access_eddb_quote_request_recipient_moderator,EDDB Quote Request Recipient Moderator,eddb.quote.request.recipient,nexus_energy_device_db.group_eddb_moderators,cru,
+access_eddb_quote_request_supplier,EDDB Quote Request Supplier/Agent,eddb.quote.request,nexus_energy_device_db.group_eddb_suppliers_agents,r,"[('recipient_ids.partner_id.partner_id', '=', user.partner_id.id)]"
+access_eddb_quote_request_line_supplier,EDDB Quote Request Line Supplier/Agent,eddb.quote.request.line,nexus_energy_device_db.group_eddb_suppliers_agents,r,"[('request_id.recipient_ids.partner_id.partner_id', '=', user.partner_id.id)]"
+access_eddb_quote_request_recipient_supplier,EDDB Quote Request Recipient Supplier/Agent,eddb.quote.request.recipient,nexus_energy_device_db.group_eddb_suppliers_agents,ru,"[('partner_id.partner_id', '=', user.partner_id.id)]"
+access_eddb_quote_request_portal,EDDB Quote Request Portal,eddb.quote.request,base.group_portal,cru,"[('partner_id', 'child_of', [user.commercial_partner_id.id])]"
+access_eddb_quote_request_line_portal,EDDB Quote Request Line Portal,eddb.quote.request.line,base.group_portal,r,"[('request_id.partner_id', 'child_of', [user.commercial_partner_id.id])]"
+access_eddb_quote_request_recipient_portal,EDDB Quote Request Recipient Portal,eddb.quote.request.recipient,base.group_portal,r,"[('request_id.partner_id', 'child_of', [user.commercial_partner_id.id])]"
+eddb_quote_request_comp_rule,EDDB Quote Request multi-company,eddb.quote.request,,crud,"[('company_id', 'in', company_ids)]"
+eddb_quote_request_line_comp_rule,EDDB Quote Request Line multi-company,eddb.quote.request.line,,crud,"[('company_id', 'in', company_ids)]"

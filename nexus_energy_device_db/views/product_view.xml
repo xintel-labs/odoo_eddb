@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Product Template EDDB Views -->
+        <record id="view_product_template_eddb_tree" model="ir.ui.view">
+            <field name="name">product.template.eddb.tree</field>
+            <field name="model">product.template.eddb</field>
+            <field name="arch" type="xml">
+                <list string="Energy Devices">
+                    <field name="name"/>
+                    <field name="eddb_partner_manufacturer_id"/>
+                    <field name="eddb_capability_ids" widget="many2many_tags" optional="show"/>
+                    <field name="eddb_device_type_id"/>
+                    <field name="eddb_device_power_min"/>
+                    <field name="eddb_device_power_max"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_kanban" model="ir.ui.view">
+            <field name="name">product.template.eddb.kanban</field>
+            <field name="model">product.template.eddb</field>
+            <field name="arch" type="xml">
+                <kanban sample="1">
+                    <field name="currency_id"/>
+                    <field name="active"/>
+                    <field name="name"/>
+                    <field name="default_code"/>
+                    <field name="is_favorite"/>
+                    <field name="eddb_partner_manufacturer_id"/>
+                    <field name="eddb_device_type_id"/>
+                    <field name="eddb_device_power_min"/>
+                    <field name="eddb_device_power_max"/>
+                    <field name="list_price"/>
+                    <field name="image_128"/>
+                    <templates>
+                        <t t-name="card" class="o_card_product_record flex-row gap-2">
+                            <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" class="z-1" invisible="active"/>
+                            <main class="pe-2">
+                                <div class="mb-1">
+                                    <div class="d-flex gap-1 mb-0 h5">
+                                        <field name="name"/>
+                                        <div class="o_kanban_hover">
+                                            <field name="is_favorite" widget="boolean_favorite" nolabel="1" class="me-1" invisible="not is_favorite"/>
+                                            <field name="is_favorite" widget="boolean_favorite" nolabel="1" class="me-1 opacity-100-hover opacity-0" invisible="is_favorite"/>
+                                        </div>
+                                    </div>
+                                    <span t-if="record.default_code.raw_value" class="text-muted">
+                                        <field name="default_code"/>
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-column gap-1">
+                                    <div>
+                                        <i class="oi oi-fw oi-filled me-1 text-muted" data-icon="precision_manufacturing" title="Manufacturer"/>
+                                        <field name="eddb_partner_manufacturer_id"/>
+                                    </div>
+                                    <div>
+                                        <i class="oi oi-fw me-1 text-muted" data-icon="category" title="Device Type"/>
+                                        <field name="eddb_device_type_id" widget="badge"/>
+                                    </div>
+                                    <div t-if="record.eddb_device_power_min.raw_value or record.eddb_device_power_max.raw_value">
+                                        <i class="oi oi-fw me-1 text-muted" data-icon="bolt" title="Power"/>
+                                        <field name="eddb_device_power_min"/> - <field name="eddb_device_power_max"/> kW/h
+                                    </div>
+                                </div>
+                                <footer>
+                                    <field name="list_price" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </footer>
+                            </main>
+                            <aside>
+                                <field name="image_128" widget="image" options="{'img_class': 'w-100 object-fit-contain'}" invisible="not image_128"/>
+                            </aside>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_search" model="ir.ui.view">
+            <field name="name">product.template.eddb.search</field>
+            <field name="model">product.template.eddb</field>
+            <field name="arch" type="xml">
+                <search string="Search Energy Device">
+                    <field name="name" filter_domain="['|', ('name', 'ilike', self), ('default_code', 'ilike', self)]"/>
+                    <field name="default_code"/>
+                    <field name="eddb_partner_manufacturer_id"/>
+                    <field name="eddb_device_type_id"/>
+                    <field name="eddb_device_power_min" string="Power from (kW/h)"/>
+                    <field name="eddb_device_power_max" string="Power to (kW/h)"/>
+                    <separator/>
+                    <filter name="filter_power" string="Power (kW/h)">
+                        <filter name="power_up_to_4" string="Up to 4 kW/h" domain="[('eddb_device_power_max', '&lt;=', 4)]"/>
+                        <filter name="power_4_8" string="4-8 kW/h" domain="[('eddb_device_power_max', '&gt;', 4), ('eddb_device_power_max', '&lt;=', 8)]"/>
+                        <filter name="power_8-12" string="8-12 kW/h" domain="[('eddb_device_power_max', '&gt;', 8), ('eddb_device_power_max', '&lt;=', 12)]"/>
+                        <filter name="power_gr_12" string="12 and more kW/h" domain="[('eddb_device_power_max', '&gt;', 12)]"/>
+
+                    </filter>
+                    <separator/>
+                    <filter name="filter_inactive" string="Archived" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter name="group_device_type" string="Device Type" context="{'group_by': 'eddb_device_type_id'}"/>
+                        <filter name="group_manufacturer" string="Manufacturer" context="{'group_by': 'eddb_partner_manufacturer_id'}"/>
+                    </group>
+                    <searchpanel>
+                        <field name="eddb_device_type_id" string="Device Type" icon="category" enable_counters="1"/>
+                    </searchpanel>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_form" model="ir.ui.view">
+            <field name="name">product.template.eddb.form</field>
+            <field name="model">product.template.eddb</field>
+            <field name="arch" type="xml">
+                <form string="Energy Device">
+                    <sheet name="device_form">
+                         <field name='product_variant_count' invisible='1'/>
+                         <field name='is_product_variant' invisible='1'/>
+                         <field name='valid_product_template_attribute_line_ids' invisible='1'/>
+                         <field name="type" invisible="1"/>
+                         <field name="company_id" invisible="1"/>
+                         <div class="oe_button_box" name="button_box">
+                             <!-- Dummy tag for organizing buttons, using position='replace' when inheriting -->
+                             <span id="button_website" invisible="1"/>
+                             <button class="oe_stat_button"
+                                     name="action_open_documents"
+                                     type="object"
+                                     icon="article">
+                                 <field string="Documents" name="product_document_count" widget="statinfo"/>
+                             </button>
+                             <button class="oe_stat_button"
+                                     name="%(product.product_variant_action)d"
+                                     type="action"
+                                     icon="graph_2"
+                                     invisible="product_variant_count &lt;= 1">
+                                 <field string="Variants" name="product_variant_count" widget="statinfo"/>
+                             </button>
+                         </div>
+                         <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                         <field name="id" invisible="True"/>
+                         <div class="d-flex flex-column-reverse flex-md-row align-items-center gap-3">
+                             <div class="w-100">
+                                 <div class="oe_title">
+                                     <label for="name" class="d-md-none"/>
+                                     <h1 class="o_outlined d-flex align-items-center gap-2">
+                                         <field name="is_favorite" widget="boolean_favorite" nolabel="1" class="w-auto"/>
+                                         <field class="text-break" name="name" options="{'line_breaks': False}" widget="text" placeholder="e.g. Cheese Burger"/>
+                                     </h1>
+                                 </div>
+                             </div>
+                             <field
+                                 name="image_1920"
+                                 widget="image_with_media_dialog"
+                                 options="{'convert_to_webp': True, 'preview_image': 'image_128', 'size': [90, 90], 'zoom': True, 'img_class': 'border rounded h-100 object-fit-contain'}"
+                             />
+                        </div>
+                        <group>
+                             <group>
+                                <field name="default_code"/>
+                                <field name="eddb_partner_manufacturer_id"/>
+                                <field name="list_price"/>
+                               <field name="eddb_capability_ids" nolabel="0" widget="many2many_tags"/>
+                             </group>
+                             <group>
+                                <field name="eddb_device_type_id"/>
+                                <field name="eddb_device_power_min"/>
+                                <field name="eddb_device_power_max"/>
+                             </group>
+                        </group>
+
+                        <notebook colspan="4">
+                            <page string="Attributes &amp; Variants" name="variants" invisible="type == 'combo'" autofocus="autofocus">
+                                <field name="attribute_line_ids" widget="one2many" context="{'show_attribute': False}" force_save="1">
+                                    <list string="Variants" editable="bottom" decoration-info="value_count &lt;= 1">
+                                        <field name="value_count" column_invisible="True"/>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="attribute_id" placeholder="Attribute name (e.g. Color, Size, ... )" readonly="id"/>
+                                        <field name="value_ids"
+                                               placeholder="List of possible values (e.g. Blue, Green, White, ... )"
+                                               widget="many2many_tags_color_dot"
+                                               options="{'can_open': True, 'color_field': 'html_color'}"
+                                               context="{
+                                                   'default_attribute_id': attribute_id,
+                                                   'show_attribute': False,
+                                                   'form_view_ref': 'product.product_attribute_value_form',
+                                               }"/>
+                                        <button string="Configure" class="float-end btn-secondary"
+                                                type="object" name="action_open_attribute_values"/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Suppliers" name="suppliers_list">
+                                <field name="eddb_partner_supplier_ids"/>
+                            </page>
+                            <page string="Agents" name="agents_list">
+                                <field name="eddb_partner_agent_ids"/>
+                            </page>
+                            <page string="Compatible Products" name="compatibility">
+                                <field name="compatible_product_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="device_type_id"/>
+                                        <field name="compatible_product_id"/>
+                                        <field name="notes"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+
+                            <label for="description"/>
+                            <field name="description"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Product Template EDDB Action -->
+        <record id="action_product_template_eddb" model="ir.actions.act_window">
+            <field name="name">Energy Device DB</field>
+            <field name="res_model">product.template.eddb</field>
+            <field name="view_mode">list,kanban,form</field>
+        </record>
+
+        <!-- Change Device Type Wizard -->
+        <record id="view_product_template_eddb_change_device_type_form" model="ir.ui.view">
+            <field name="name">product.template.eddb.change.device.type.form</field>
+            <field name="model">product.template.eddb.change.device.type</field>
+            <field name="arch" type="xml">
+                <form string="Change Device Type">
+                    <group>
+                        <field name="eddb_device_type_id"/>
+                    </group>
+                    <footer>
+                        <button name="action_apply" string="Apply" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_product_template_eddb_change_device_type" model="ir.actions.act_window">
+            <field name="name">Change Device Type</field>
+            <field name="res_model">product.template.eddb.change.device.type</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="model_product_template_eddb"/>
+            <field name="binding_view_types">list</field>
+        </record>
+
+        <!-- Device Type Views -->
+        <record id="view_product_template_eddb_device_type_tree" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_type.tree</field>
+            <field name="model">product.template.eddb.device_type</field>
+            <field name="arch" type="xml">
+                <list string="Energy Device Types">
+                    <field name="name"/>
+                    <field name="eddb_device_category_id"/>
+                    <field name="capability_ids" widget="many2many_tags" optional="show"/>
+                    <field name="eddb_show_in_website" widget="boolean_toggle"/>
+                    <field name="description"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_device_type_form" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_type.form</field>
+            <field name="model">product.template.eddb.device_type</field>
+            <field name="arch" type="xml">
+                <form string="Energy Device Type">
+                    <sheet>
+                        <group>
+                            <field name="eddb_device_category_id"/>
+                            <field name="name"/>
+                            <field name="description"/>
+                            <field name="eddb_show_in_website"/>
+                        </group>
+                        <group string="Capabilities">
+                            <field name="capability_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                </list>
+                            </field>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Device Type Action -->
+        <record id="action_product_template_eddb_device_type" model="ir.actions.act_window">
+            <field name="name">Energy Device Type</field>
+            <field name="res_model">product.template.eddb.device_type</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Device Category Views -->
+        <record id="view_product_template_eddb_device_category_tree" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_category.tree</field>
+            <field name="model">product.template.eddb.device_category</field>
+            <field name="arch" type="xml">
+                <list string="Energy Device Categories">
+                    <field name="name"/>
+                    <field name="description"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_device_category_form" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_category.form</field>
+            <field name="model">product.template.eddb.device_category</field>
+            <field name="arch" type="xml">
+                <form string="Energy Device Category">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="description"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Device Category Action -->
+        <record id="action_product_template_eddb_device_category" model="ir.actions.act_window">
+            <field name="name">Energy Device Category</field>
+            <field name="res_model">product.template.eddb.device_category</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Device Capability Views -->
+        <record id="view_product_template_eddb_device_capability_tree" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_capability.tree</field>
+            <field name="model">product.template.eddb.device_capability</field>
+            <field name="arch" type="xml">
+                <list string="Energy Device Capabilities">
+                    <field name="name"/>
+                    <field name="description"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_device_capability_form" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_capability.form</field>
+            <field name="model">product.template.eddb.device_capability</field>
+            <field name="arch" type="xml">
+                <form string="Energy Device Capability">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="description"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_product_template_eddb_device_capability_search" model="ir.ui.view">
+            <field name="name">product.template.eddb.device_capability.search</field>
+            <field name="model">product.template.eddb.device_capability</field>
+            <field name="arch" type="xml">
+                <search string="Search Energy Device Capability">
+                    <field name="name"/>
+                    <field name="description"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- Device Capability Action -->
+        <record id="action_product_template_eddb_device_capability" model="ir.actions.act_window">
+            <field name="name">Energy Device Capability</field>
+            <field name="res_model">product.template.eddb.device_capability</field>
+            <field name="view_mode">list,form</field>
+        </record>
+</odoo>

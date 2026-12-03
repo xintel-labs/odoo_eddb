@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="eddb_catalogue" name="EDDB Device Catalogue">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_eddb_catalogue">
+                <div class="container py-4">
+                    <h1 class="mb-4">Energy Devices</h1>
+                    <form method="get" action="/eddb" class="row g-2 align-items-end mb-4">
+                        <div class="col-12 col-sm-5 col-lg-4">
+                            <label class="form-label" for="eddb-filter-type">Device type</label>
+                            <select class="form-select" id="eddb-filter-type" name="device_type">
+                                <option value="">All types</option>
+                                <option t-foreach="device_types" t-as="dtype"
+                                        t-att-value="dtype.id"
+                                        t-att-selected="'selected' if selected_device_type == dtype.id else None"
+                                        t-out="dtype.name"/>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-5 col-lg-4">
+                            <label class="form-label" for="eddb-filter-manufacturer">Manufacturer</label>
+                            <select class="form-select" id="eddb-filter-manufacturer" name="manufacturer">
+                                <option value="">All manufacturers</option>
+                                <option t-foreach="manufacturers" t-as="manu"
+                                        t-att-value="manu.id"
+                                        t-att-selected="'selected' if selected_manufacturer == manu.id else None"
+                                        t-out="manu.name"/>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-2 col-lg-4 d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">Filter</button>
+                            <a class="btn btn-link" href="/eddb"
+                               t-if="selected_device_type or selected_manufacturer">Clear</a>
+                        </div>
+                    </form>
+                    <div class="row g-4">
+                        <t t-foreach="devices" t-as="device">
+                            <div class="col-12 col-sm-6 col-lg-4">
+                                <div class="card h-100 shadow-sm">
+                                    <a t-att-href="'/eddb/device/%s' % device.id">
+                                        <img
+                                            class="card-img-top bg-light p-3"
+                                            t-att-src="website.image_url(device.product_tmpl_id, 'image_128')"
+                                            t-att-alt="device.name"
+                                            style="height:200px;object-fit:contain;"
+                                        />
+                                    </a>
+                                    <div class="card-body d-flex flex-column">
+                                        <h5 class="card-title">
+                                            <a class="text-decoration-none"
+                                               t-att-href="'/eddb/device/%s' % device.id"
+                                               t-out="device.name"/>
+                                        </h5>
+                                        <p class="card-text text-muted small mb-1"
+                                           t-out="device.eddb_partner_manufacturer_id.name"/>
+                                        <p class="card-text small mb-3"
+                                           t-out="device.eddb_device_type_id.name"/>
+                                        <form method="post" action="/eddb/quote/add" class="mt-auto">
+                                            <input type="hidden" name="csrf_token"
+                                                   t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="device_id"
+                                                   t-att-value="device.id"/>
+                                            <div class="input-group">
+                                                <input type="number" class="form-control" name="quantity"
+                                                       value="1" min="1" aria-label="Quantity"/>
+                                                <button class="btn btn-primary" type="submit">
+                                                    Add to quote
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <p t-if="not devices" class="text-muted mt-4">
+                        <t t-if="selected_device_type or selected_manufacturer">No devices match your filters.</t>
+                        <t t-else="">No devices available yet.</t>
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

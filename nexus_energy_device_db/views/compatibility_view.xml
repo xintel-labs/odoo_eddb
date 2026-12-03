@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Product Compatibility List View -->
+        <record id="view_product_compatibility_tree" model="ir.ui.view">
+            <field name="name">product.compatibility.list</field>
+            <field name="model">product.compatibility</field>
+            <field name="arch" type="xml">
+                <list string="Product Compatibility">
+                    <field name="source_product_id"/>
+                    <field name="device_type_id"/>
+                    <field name="compatible_product_id"/>
+                    <field name="notes" optional="show"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Product Compatibility Form View -->
+        <record id="view_product_compatibility_form" model="ir.ui.view">
+            <field name="name">product.compatibility.form</field>
+            <field name="model">product.compatibility</field>
+            <field name="arch" type="xml">
+                <form string="Product Compatibility">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="source_product_id"/>
+                                <field name="device_type_id"/>
+                            </group>
+                            <group>
+                                <field name="compatible_product_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="notes" placeholder="e.g. Min 2 modules required"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Product Compatibility Search View -->
+        <record id="view_product_compatibility_search" model="ir.ui.view">
+            <field name="name">product.compatibility.search</field>
+            <field name="model">product.compatibility</field>
+            <field name="arch" type="xml">
+                <search string="Search Product Compatibility">
+                    <field name="source_product_id"/>
+                    <field name="compatible_product_id"/>
+                    <field name="device_type_id"/>
+                    <group>
+                        <filter name="group_device_type" string="Compatibility Type" context="{'group_by': 'device_type_id'}"/>
+                        <filter name="group_source_product" string="Main Product" context="{'group_by': 'source_product_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Product Compatibility Action -->
+        <record id="action_product_compatibility" model="ir.actions.act_window">
+            <field name="name">Product Compatibility</field>
+            <field name="res_model">product.compatibility</field>
+            <field name="view_mode">list,form</field>
+        </record>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+         <!-- Menu Structure -->
+        <menuitem id="menu_eddb_root"
+                  name="Energy Device DB"
+                  action="action_product_template_eddb"
+                  sequence="50" />
+
+        <menuitem id="menu_eddb_partner"
+                  name="Energy Device Partner"
+                  parent="menu_eddb_root"
+                  action="action_res_partner_eddb"
+                  sequence="10" />
+
+
+        <!-- Settings -->
+        <menuitem id="menu_eddb_settings"
+                  name="Settings"
+                  parent="menu_eddb_root"
+                  sequence="90" />
+
+        <menuitem id="menu_eddb_device_category"
+                  name="Energy Device Category"
+                  parent="menu_eddb_settings"
+                  action="action_product_template_eddb_device_category"
+                  sequence="5" />
+
+        <menuitem id="menu_eddb_device_type"
+                  name="Energy Device Type"
+                  parent="menu_eddb_settings"
+                  action="action_product_template_eddb_device_type"
+                  sequence="10" />
+
+        <menuitem id="menu_eddb_device_capability"
+                  name="Energy Device Capability"
+                  parent="menu_eddb_settings"
+                  action="action_product_template_eddb_device_capability"
+                  sequence="15" />
+
+        <menuitem id="menu_eddb_product_compatibility"
+                  name="Product Compatibility"
+                  parent="menu_eddb_settings"
+                  action="action_product_compatibility"
+                  sequence="20" />
+</odoo>

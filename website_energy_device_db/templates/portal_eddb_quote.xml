@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Customer: my submitted quote requests (/my/eddb_quotes) -->
+    <template id="portal_my_eddb_quotes" name="My Quote Requests">
+        <t t-call="portal.portal_layout">
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h3 class="mb-3">Quote Requests</h3>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle o_portal_my_doc_table">
+                            <thead>
+                                <tr class="active">
+                                    <th scope="col">Reference</th>
+                                    <th scope="col">Date</th>
+                                    <th scope="col" class="text-end">Devices</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="quote_requests" t-as="quote_request">
+                                    <td t-out="quote_request.name"/>
+                                    <td><span t-field="quote_request.date"/></td>
+                                    <td class="text-end" t-out="quote_request.device_count"/>
+                                    <td>
+                                        <span class="badge text-bg-secondary"
+                                              t-field="quote_request.state"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p t-if="not quote_requests" class="text-muted">
+                        You have not submitted any quote requests yet.
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Agent/Supplier: incoming quote requests (/my/eddb_incoming) -->
+    <template id="portal_my_eddb_incoming" name="Incoming Quote Requests">
+        <t t-call="portal.portal_layout">
+            <div class="row mt-3">
+                <div class="col-12">
+                    <h3 class="mb-3">Incoming Quote Requests</h3>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle o_portal_my_doc_table">
+                            <thead>
+                                <tr class="active">
+                                    <th scope="col">Reference</th>
+                                    <th scope="col">Requester</th>
+                                    <th scope="col" class="text-end">Devices</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="recipients" t-as="recipient">
+                                    <td t-out="recipient.request_id.name"/>
+                                    <td t-out="recipient.request_id.partner_id.name"/>
+                                    <td class="text-end" t-out="recipient.request_id.device_count"/>
+                                    <td>
+                                        <span class="badge text-bg-secondary"
+                                              t-field="recipient.state"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p t-if="not recipients" class="text-muted">
+                        There are no incoming quote requests for your account.
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Portal breadcrumb entries -->
+    <template id="portal_my_home_menu_eddb" name="Portal breadcrumb: EDDB quote requests"
+              inherit_id="portal.portal_breadcrumbs" priority="20">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'eddb_quotes'" class="breadcrumb-item active">
+                Quote Requests
+            </li>
+            <li t-if="page_name == 'eddb_incoming'" class="breadcrumb-item active">
+                Incoming Requests
+            </li>
+        </xpath>
+    </template>
+</odoo>

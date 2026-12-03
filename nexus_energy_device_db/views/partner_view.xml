@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <!-- Partner EDDB List View -->
+        <record id="view_res_partner_eddb_tree" model="ir.ui.view">
+            <field name="name">res.partner.eddb.list</field>
+            <field name="model">res.partner.eddb</field>
+            <field eval="8" name="priority"/>
+            <field name="arch" type="xml">
+                <list string="Contacts" sample="1" multi_edit="1">
+                    <field name="create_date" optional="hide"/>
+                    <field name="avatar_128" widget="image" options="{'size': [24, 24], 'img_class': 'o_avatar rounded border object-fit-contain'}" width="30" nolabel="1"/>
+                    <field name="display_name" string="Name"/>
+                    <field name="eddb_partner_type"/>
+                    <field name="vat" optional="hide" readonly="1"/>
+                    <field name="email" optional="show"/>
+                    <field name="phone" class="o_force_ltr" optional="show"/>
+                    <field name="user_id" optional="hide" widget="many2one_avatar_user" domain="[('share', '=', False)]"/>
+                    <field name="street" optional="hide"/>
+                    <field name="city" optional="hide"/>
+                    <field name="state_id" optional="hide" readonly="1"/>
+                    <field name="country_id" optional="show" readonly="1"/>
+                    <field name="application_statistics" widget="contact_statistics" nolabel="1" optional="show" width="270"/>
+                    <field name="category_id" optional="hide" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
+                    <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
+                    <field name="properties" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Partner EDDB Form View -->
+        <record id="view_res_partner_eddb_form" model="ir.ui.view">
+            <field name="name">res.partner.eddb.form</field>
+            <field name="model">res.partner.eddb</field>
+            <field name="arch" type="xml">
+                <form string="EDDB Partners">
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="d-flex flex-column flex-md-row align-items-center gap-3">
+                        <field name="image_1920" widget="contact_image" options="{'preview_image': 'avatar_128', 'size': [130,130], 'img_class': 'border rounded h-100 object-fit-contain'}"/>
+                        <field name="avatar_128" invisible="1"/> <!-- Needed in contact_image widget -->
+                        <group class="d-flex flex-column gap-md-0 w-100">
+                            <label for="name" class="d-md-none"/>
+                            <h1>
+                                <field options="{'line_breaks': False}" widget="text" class="text-break d-block" name="name" default_focus="1" placeholder="Name (company or person)" required="type == 'contact'"/>
+                            </h1>
+                            <label for="eddb_partner_type" class="d-md-none"/>
+                            <field name="eddb_partner_type"/>
+                            <label for="vendor_id" class="d-md-none"/>
+                            <field name="vendor_id" placeholder="e.g. fox-ess" readonly="vendor_id"/>
+
+                            <label for="email" class="d-md-none"/>
+                            <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                <i class="oi oi-filled d-none d-md-inline-flex" data-icon="mail" title="Email"/>
+                                <field name="email" widget="email" required="user_ids" placeholder="Email"/>
+                            </div>
+
+                            <label for="phone" class="d-md-none"/>
+                            <div class="d-flex align-items-baseline w-md-50 gap-2">
+                                <i class="oi oi-filled d-none d-md-inline-flex" data-icon="phone" title="Phone"/>
+                                <field name="phone" widget="phone" placeholder="Phone"/>
+                            </div>
+                        </group>
+                    </div>
+                    <group>
+                        <group>
+                            <span class="o_form_label o_td_label o_address_type" name="address_name">
+                                <field name="type_address_label" readonly="1" class="fw-bold"/>
+                            </span>
+                            <div class="o_address_format">
+                                <field name="street" placeholder="Street..." class="o_address_street"/>
+                                <field name="city" placeholder="City" class="o_address_city"/>
+                                <field name="zip" placeholder="ZIP" class="o_address_zip"/>
+                                <div name="partner_address_country" class="d-flex justify-content-between">
+                                    <field name="country_id" placeholder="Country" class="o_address_country"
+                                        options='{"no_open": True, "no_create": True}'/>
+                                </div>
+                            </div>
+                            <div name="identifiers" class="o_wrap_label">
+                                <field name="additional_identifiers" widget="additional_identifiers_list" colspan="2" nolabel="1"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="website" string="Website" widget="url" placeholder="e.g. https://www.odoo.com"/>
+                            <field name="lang" invisible="active_lang_count &lt;= 1"/>
+                            <field name="category_id" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"
+                                   placeholder='e.g. "B2B", "VIP", "Consulting", ...'/>
+                        </group>
+                    </group>
+
+                    <div class="d-flex">
+                        <field name="properties" nolabel="1" columns="2"/>
+                    </div>
+
+                    <notebook colspan="4">
+                        <page string="Manufacturer Device List" name="device_list" autofocus="autofocus">
+                            <field name="eddb_device_ids"/>
+                        </page>
+                        <page string="Suppliers" name="suppliers_list" autofocus="autofocus">
+                            <field name="eddb_supplier_partner_ids"/>
+                        </page>
+                        <page string="Agents" name="agents_list" autofocus="autofocus">
+                            <field name="eddb_agent_partner_ids"/>
+                        </page>
+                        <page string="Notes" name='internal_notes'>
+                            <field name="comment" placeholder="Internal notes..."/>
+                            <group name="warnings"/>
+                        </page>
+                    </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Partner EDDB Kanban View -->
+        <record id="view_res_partner_eddb_kanban" model="ir.ui.view">
+            <field name="name">res.partner.eddb.kanban</field>
+            <field name="model">res.partner.eddb</field>
+            <field name="priority">1</field>
+            <field name="arch" type="xml">
+                <kanban sample="1">
+                    <field name="avatar_128"/>
+                    <field name="active"/>
+                    <field name="name"/>
+                    <field name="eddb_partner_type"/>
+                    <field name="parent_id"/>
+                    <field name="email"/>
+                    <field name="phone"/>
+                    <field name="city"/>
+                    <field name="country_id"/>
+                    <field name="properties"/>
+                    <templates>
+                        <t t-name="card" class="o_res_partner_kanban_card flex-row gap-2">
+                            <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" class="z-1" invisible="active"/>
+                            <main class="gap-2">
+                                <div>
+                                    <p class="mb-0">
+                                        <field name="name" invisible="not name" class="fw-bold"/>
+                                        <field name="eddb_partner_type" widget="badge" class="ms-1"
+                                               decoration-info="eddb_partner_type == 'manufacturer'"
+                                               decoration-success="eddb_partner_type == 'supplier'"
+                                               decoration-warning="eddb_partner_type == 'agent'"/>
+                                    </p>
+                                    <field invisible="not parent_id" name="parent_id" class="text-muted"/>
+                                </div>
+                                <div>
+                                    <div t-if="record.email.raw_value" class="text-truncate">
+                                        <i class="oi oi-fw oi-filled me-1 text-muted" data-icon="mail" title="Email"/>
+                                        <field name="email"/>
+                                    </div>
+                                    <div t-if="record.phone.raw_value" class="d-flex align-items-baseline">
+                                        <i class="oi oi-fw oi-filled me-1 text-muted" data-icon="phone" title="Phone"/>
+                                        <field name="phone"/>
+                                    </div>
+                                    <div t-if="record.city.raw_value or record.country_id.raw_value">
+                                        <i class="oi oi-fw me-1" data-icon="location_on" title="Location"/>
+                                        <field name="city"/>
+                                        <span t-if="record.city.raw_value and record.country_id.raw_value">, </span>
+                                        <field name="country_id"/>
+                                    </div>
+                                </div>
+                                <field name="properties" invisible="not properties" widget="properties"/>
+                            </main>
+                            <aside class="d-flex flex-column justify-content-between align-items-end gap-2">
+                                <field name="avatar_128" class="w-100 m-0" widget="image" options="{'img_class': 'w-100 rounded border object-fit-contain'}"/>
+                            </aside>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Partner EDDB Search View -->
+        <record id="view_res_partner_eddb_search" model="ir.ui.view">
+            <field name="name">res.partner.eddb.search</field>
+            <field name="model">res.partner.eddb</field>
+            <field name="arch" type="xml">
+                <search string="Search Energy Device Partner">
+                    <field name="name" string="Name" filter_domain="[('display_name', 'ilike', self)]"/>
+                    <field name="eddb_partner_type"/>
+                    <field name="email" filter_domain="[('email', 'ilike', self)]"/>
+                    <field name="phone"/>
+                    <field name="vat"/>
+                    <field name="category_id" string="Tag" operator="child_of"/>
+                    <field name="country_id"/>
+                    <field name="user_id"/>
+                    <!-- Nested search: filter partners by the device type of their manufactured devices -->
+                    <field name="eddb_device_ids" string="Produced Device Type"
+                           filter_domain="[('eddb_device_ids.eddb_device_type_id', 'ilike', self)]"/>
+                    <separator/>
+                    <filter name="filter_manufacturer" string="Manufacturers" domain="[('eddb_partner_type', '=', 'manufacturer')]"/>
+                    <filter name="filter_provider" string="Providers" domain="[('eddb_partner_type', '=', 'provider')]"/>
+                    <filter name="filter_supplier" string="Suppliers" domain="[('eddb_partner_type', '=', 'supplier')]"/>
+                    <filter name="filter_agent" string="Agents" domain="[('eddb_partner_type', '=', 'agent')]"/>
+                    <separator/>
+                    <filter name="filter_has_devices" string="With Manufactured Devices" domain="[('eddb_device_ids', '!=', False)]"/>
+                    <separator/>
+                    <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                    <group>
+                        <filter name="group_partner_type" string="Partner Type" context="{'group_by': 'eddb_partner_type'}"/>
+                        <filter name="group_country" string="Country" context="{'group_by': 'country_id'}"/>
+                        <filter name="group_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                        <filter name="group_company" string="Company" context="{'group_by': 'parent_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Partner EDDB Action -->
+        <record id="action_res_partner_eddb" model="ir.actions.act_window">
+            <field name="name">Energy Device Partner</field>
+            <field name="res_model">res.partner.eddb</field>
+            <field name="view_mode">kanban,list,form</field>
+        </record>
+
+</odoo>

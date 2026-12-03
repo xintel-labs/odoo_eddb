@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_eddb_quote_root"
+              name="Quote Requests"
+              parent="nexus_energy_device_db.menu_eddb_root"
+              sequence="20"/>
+
+    <menuitem id="menu_eddb_quote_request"
+              name="All Requests"
+              parent="menu_eddb_quote_root"
+              action="action_eddb_quote_request"
+              sequence="10"/>
+
+    <menuitem id="menu_eddb_quote_request_recipient"
+              name="Incoming Requests"
+              parent="menu_eddb_quote_root"
+              action="action_eddb_quote_request_recipient"
+              sequence="20"/>
+</odoo>

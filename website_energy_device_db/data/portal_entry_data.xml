@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="portal_entry_eddb_quotes" model="portal.entry">
+        <field name="name">Quote Requests</field>
+        <field name="description">Track the energy device quote requests you have sent</field>
+        <field name="url">/my/eddb_quotes</field>
+        <field name="image" type="bytes" file="sale/static/src/img/bag.svg"/>
+        <field name="category">client_category</field>
+        <field name="sequence" eval="45"/>
+    </record>
+
+    <record id="portal_entry_eddb_incoming" model="portal.entry">
+        <field name="name">Incoming Quote Requests</field>
+        <field name="description">Quote requests addressed to you as an agent or supplier</field>
+        <field name="url">/my/eddb_incoming</field>
+        <field name="image" type="bytes" file="web/static/img/rfq.svg"/>
+        <field name="category">vendor_category</field>
+        <field name="sequence" eval="140"/>
+    </record>
+</odoo>

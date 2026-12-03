@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- EDDB Security Groups -->
+        <record id="group_eddb_admins" model="res.groups">
+            <field name="name">EDDB Admins</field>
+        </record>
+        <record id="group_eddb_moderators" model="res.groups">
+            <field name="name">EDDB Moderators</field>
+        </record>
+        <record id="group_eddb_suppliers_agents" model="res.groups">
+            <field name="name">EDDB Suppliers/Agents</field>
+        </record>
+</odoo>

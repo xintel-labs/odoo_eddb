@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Quote Request: list -->
+    <record id="view_eddb_quote_request_list" model="ir.ui.view">
+        <field name="name">eddb.quote.request.list</field>
+        <field name="model">eddb.quote.request</field>
+        <field name="arch" type="xml">
+            <list string="Quote Requests" decoration-muted="state in ('closed', 'cancelled')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="device_count"/>
+                <field name="recipient_count"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'answered'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Quote Request: form -->
+    <record id="view_eddb_quote_request_form" model="ir.ui.view">
+        <field name="name">eddb.quote.request.form</field>
+        <field name="model">eddb.quote.request</field>
+        <field name="arch" type="xml">
+            <form string="Quote Request">
+                <header>
+                    <button name="action_submit" type="object" string="Submit Request"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_answered" type="object" string="Mark Answered"
+                            invisible="state != 'submitted'"/>
+                    <button name="action_close" type="object" string="Close"
+                            invisible="state not in ('draft', 'submitted', 'answered')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'submitted', 'answered')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,answered,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_populate_recipients"
+                                icon="forward" invisible="state != 'draft'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Populate</span>
+                                <span class="o_stat_text">Recipients</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="website_id"/>
+                            <field name="access_token" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Devices" name="devices">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="eddb_device_id"/>
+                                    <field name="product_tmpl_id" invisible="1"/>
+                                    <field name="quantity"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recipients" name="recipients">
+                            <field name="recipient_ids">
+                                <list editable="bottom" decoration-muted="state == 'declined'">
+                                    <field name="partner_id"/>
+                                    <field name="partner_type"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'answered'" decoration-danger="state == 'declined'"/>
+                                    <field name="sent_date"/>
+                                    <field name="response_date"/>
+                                    <field name="response_note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Quote Request: search -->
+    <record id="view_eddb_quote_request_search" model="ir.ui.view">
+        <field name="name">eddb.quote.request.search</field>
+        <field name="model">eddb.quote.request</field>
+        <field name="arch" type="xml">
+            <search string="Quote Requests">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_submitted" string="Submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter name="filter_answered" string="Answered" domain="[('state', '=', 'answered')]"/>
+                <separator/>
+                <filter name="filter_my" string="My Requests" domain="[('create_uid', '=', uid)]"/>
+                <group name="groupby">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Requester" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Quote Request: action -->
+    <record id="action_eddb_quote_request" model="ir.actions.act_window">
+        <field name="name">Quote Requests</field>
+        <field name="res_model">eddb.quote.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_eddb_quote_request_search"/>
+    </record>
+
+    <!-- Quote Request Recipient: list -->
+    <record id="view_eddb_quote_request_recipient_list" model="ir.ui.view">
+        <field name="name">eddb.quote.request.recipient.list</field>
+        <field name="model">eddb.quote.request.recipient</field>
+        <field name="arch" type="xml">
+            <list string="Incoming Quote Requests" decoration-muted="state == 'declined'">
+                <field name="request_id"/>
+                <field name="partner_id"/>
+                <field name="partner_type"/>
+                <field name="state" widget="badge" decoration-success="state == 'answered'" decoration-danger="state == 'declined'"/>
+                <field name="sent_date"/>
+                <field name="response_date"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Quote Request Recipient: action -->
+    <record id="action_eddb_quote_request_recipient" model="ir.actions.act_window">
+        <field name="name">Incoming Requests</field>
+        <field name="res_model">eddb.quote.request.recipient</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

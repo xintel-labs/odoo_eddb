@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Quote request cart page (/eddb/quote) -->
+    <template id="eddb_quote_cart" name="EDDB Quote Request Cart">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_eddb_quote_cart">
+                <div class="container py-4">
+                    <h1 class="mb-4">Quote Request</h1>
+                    <t t-if="quote and quote.line_ids">
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Device</th>
+                                        <th scope="col" class="text-end">Quantity</th>
+                                        <th scope="col"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="quote.line_ids" t-as="line">
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <img class="bg-light p-1"
+                                                         style="width:56px;height:56px;object-fit:contain;"
+                                                         t-att-src="website.image_url(line.product_tmpl_id, 'image_128')"
+                                                         t-att-alt="line.name"/>
+                                                    <div>
+                                                        <div t-out="line.name"/>
+                                                        <small class="text-muted"
+                                                               t-out="line.eddb_device_id.eddb_partner_manufacturer_id.name"/>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-end" style="width:210px;">
+                                                <form method="post" action="/eddb/quote/update"
+                                                      class="d-flex gap-2 justify-content-end">
+                                                    <input type="hidden" name="csrf_token"
+                                                           t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="line_id"
+                                                           t-att-value="line.id"/>
+                                                    <input type="number" class="form-control form-control-sm"
+                                                           name="quantity" t-att-value="line.quantity"
+                                                           min="0" style="width:90px;"/>
+                                                    <button class="btn btn-sm btn-outline-secondary" type="submit">
+                                                        Update
+                                                    </button>
+                                                </form>
+                                            </td>
+                                            <td class="text-end">
+                                                <form method="post" action="/eddb/quote/update">
+                                                    <input type="hidden" name="csrf_token"
+                                                           t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="line_id"
+                                                           t-att-value="line.id"/>
+                                                    <input type="hidden" name="quantity" value="0"/>
+                                                    <button class="btn btn-sm btn-link text-danger" type="submit">
+                                                        Remove
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <a href="/eddb" class="btn btn-link">Continue browsing</a>
+                            <form method="post" action="/eddb/quote/submit">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+                                <button class="btn btn-primary" type="submit">Submit request</button>
+                            </form>
+                        </div>
+                    </t>
+                    <div t-else="" class="text-muted">
+                        Your quote request is empty.
+                        <a href="/eddb">Browse devices</a> to add some.
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Confirmation page (/eddb/quote/thank-you) -->
+    <template id="eddb_quote_thanks" name="EDDB Quote Request Submitted">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_eddb_quote_thanks">
+                <div class="container py-5 text-center">
+                    <h1>Request submitted</h1>
+                    <p t-if="reference" class="text-muted">
+                        Reference: <strong t-out="reference"/>
+                    </p>
+                    <p>
+                        Your quote request has been sent to the relevant manufacturers,
+                        suppliers and agents.
+                    </p>
+                    <a href="/eddb" class="btn btn-primary mt-2">Back to the catalogue</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Global floating cart button, shown once a cart exists -->
+    <template id="eddb_quote_nav_button" inherit_id="website.layout"
+              name="EDDB Quote Request Button">
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <t t-if="request.session.get('eddb_quote_request_id')">
+                <a href="/eddb/quote"
+                   class="o_eddb_quote_fab position-fixed bottom-0 end-0 m-3 btn btn-primary rounded-pill shadow d-inline-flex align-items-center gap-2"
+                   style="z-index: 1039;">
+                    <span>Quote request</span>
+                    <span class="badge bg-light text-primary" t-out="len(request.eddb_cart.line_ids)"/>
+                </a>
+            </t>
+        </xpath>
+    </template>
+</odoo>
