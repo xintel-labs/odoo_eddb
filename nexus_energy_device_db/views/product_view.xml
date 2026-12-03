@@ -10,8 +10,8 @@
                     <field name="eddb_partner_manufacturer_id"/>
                     <field name="eddb_capability_ids" widget="many2many_tags" optional="show"/>
                     <field name="eddb_device_type_id"/>
-                    <field name="eddb_device_power_min"/>
-                    <field name="eddb_device_power_max"/>
+                    <field name="eddb_device_power_min"  optional="show"/>
+                    <field name="eddb_device_power_max"  optional="show"/>
                 </list>
             </field>
         </record>
